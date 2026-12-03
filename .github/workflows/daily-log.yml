@@ -1,0 +1,55 @@
+name: Daily log
+
+on:
+  schedule:
+    # 02:49 UTC = 08:19 AM IST
+    - cron: '49 2 * * *'
+    # 12:23 UTC = 05:53 PM IST (backup if the first slot is dropped)
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+    inputs:
+      force_update:
+        description: 'Accepted for symmetry; entries are append-only so an existing day is never duplicated'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Append today's entry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/log.mjs
+
+      - name: Commit and push
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "GeekLord"
+          git config user.email "214471+GeekLord@users.noreply.github.com"
+          git add log README.md
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "log: $(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
