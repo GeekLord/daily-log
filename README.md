@@ -1,3 +1,9 @@
 # Daily Log
 
-An automated journal: one dated entry per day, written by a GitHub Action.
+An automated journal. A GitHub Action adds one dated entry per day (IST) to `log/YYYY-MM.md` with a short summary of the previous day's public GitHub activity and the run that wrote it. It runs twice a day (08:19 and 17:53 IST) and skips if today's entry exists.
+
+## Latest entries
+
+- **2026-12-03** (Thu): yesterday was 2026-12-02, 9 public events across 5 repos (5 PullRequest, 4 Push)
+
+_1 entry so far. Node, no dependencies; see `scripts/log.mjs`._
